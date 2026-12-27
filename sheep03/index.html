@@ -63,7 +63,7 @@ if(power>.002){ctx.save();ctx.globalAlpha=power*.32;let g=ctx.createRadialGradie
 let shadow=ctx.createRadialGradient(0,103,2,0,103,126);shadow.addColorStop(0,'rgba(78,91,68,.22)');shadow.addColorStop(.45,'rgba(104,122,90,.10)');shadow.addColorStop(1,'rgba(104,122,90,0)');ctx.save();ctx.translate(0,103);ctx.scale(1,.22);ctx.translate(0,-103);ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,103,126,0,7);ctx.fill();ctx.restore();
 // Floating sheep
 ctx.save();ctx.translate(0,-energy*(24+Math.sin(t*.003)*4));let pulse=1+energy*(.025+.025*Math.sin(t*.007));ctx.scale(pulse,pulse);
-if(uploadedSheep){let ratio=uploadedSheep.naturalWidth/uploadedSheep.naturalHeight;let iw=285,ih=iw/ratio;if(ih>190){ih=190;iw=ih*ratio}ctx.drawImage(uploadedSheep,-iw/2,-ih/2,iw,ih)}else if(Object.values(sheepImages).every(im=>im.complete&&im.naturalWidth)){
+if(uploadedSheep){let ratio=uploadedSheep.naturalWidth/uploadedSheep.naturalHeight;let iw=285,ih=iw/ratio;if(ih>190){ih=190;iw=ih*ratio}ctx.drawImage(uploadedSheep,-iw/2,-ih/2,iw,ih)}else if(sheepImages.sheepBody&&sheepImages.sheepBody.complete&&sheepImages.sheepBody.naturalWidth){const ok=k=>sheepImages[k]&&sheepImages[k].complete&&sheepImages[k].naturalWidth;
  const bx=-138,by=-104,bw=282,bh=bw*340/426,unit=bw/426;
  // The supplied feet and tail are separate layers behind the fleece.
  ctx.save();
@@ -71,23 +71,23 @@ if(uploadedSheep){let ratio=uploadedSheep.naturalWidth/uploadedSheep.naturalHeig
  // Rotate around the end that meets the body, so the visible tip swings naturally.
  ctx.translate(tailLeft+tailW*.85,tailTop+tailH*.5);
  ctx.rotate(Math.sin(t*.0035)*.18);
- ctx.drawImage(sheepImages.sheepTail,-tailW*.85,-tailH*.5,tailW,tailH);
+ if(ok("sheepTail"))ctx.drawImage(sheepImages.sheepTail,-tailW*.85,-tailH*.5,tailW,tailH);
  ctx.restore();
  for(const [index,lx] of [-79,37].entries()){
    ctx.save();ctx.translate(lx,by+bh-25);ctx.rotate((index===0?1:-1)*energy*.60);
    if(index===1)ctx.scale(-1,1);
-   ctx.drawImage(sheepImages.sheepLeg,-18,-8,36,49);ctx.restore();
+   if(ok("sheepLeg"))ctx.drawImage(sheepImages.sheepLeg,-18,-8,36,49);ctx.restore();
  }
  ctx.drawImage(sheepImages.sheepBody,bx,by,bw,bh);
  // Raster mask preserves the exact fleece boundary and protects the original outlines.
- if(!isMobile||frameTick%2===1){plantCtx.setTransform(1,0,0,1,0,0);plantCtx.clearRect(0,0,426,340);plantCtx.save();
+ if(ok("sheepMask")&&(!isMobile||frameTick<=2||frameTick%2===1)){plantCtx.setTransform(1,0,0,1,0,0);plantCtx.clearRect(0,0,426,340);plantCtx.save();
  plantCtx.setTransform(1/unit,0,0,1/unit,-bx/unit,-by/unit);
  const screenCtx=ctx;ctx=plantCtx;ctx.translate(cfg.insideX,cfg.insideY);
  for(let i=0;i<Math.round((isMobile?14:22)*cfg.insideDensity);i++){let x=-123+rnd(i+170)*230,y=69+rnd(i+250)*24,len=20+rnd(i+300)*55;plant(x,y,len,i*.65,cfg.insideColor,1.4,true,true)}
  for(let i=0;i<12;i++){let cycle=(plantClock*.00012+rnd(i+313))%1,x=-108+rnd(i+900)*200+Math.sin(cycle*5+i)*4,y=72-cycle*(45+rnd(i+970)*60);ctx.globalAlpha=Math.sin(cycle*Math.PI)*(.18+rnd(i+1700)*.35);ctx.fillStyle=cfg.insideColor;ctx.beginPath();ctx.arc(x,y,1+rnd(i+1020)*1.4,0,Math.PI*2);ctx.fill()}
  ctx=screenCtx;plantCtx.restore();plantCtx.globalAlpha=1;plantCtx.globalCompositeOperation='destination-in';plantCtx.drawImage(sheepImages.sheepMask,0,0);plantCtx.globalCompositeOperation='source-over';}ctx.drawImage(plantLayer,bx,by,bw,bh);
  // Rotate the original ear artwork from its attachment point when hovered.
- ctx.save();ctx.translate(bx+220*unit,by+137*unit);ctx.rotate(hover?.23:0);ctx.drawImage(sheepImages.sheepEar,-220*unit,-137*unit,bw,bh);ctx.restore();
+ ctx.save();ctx.translate(bx+220*unit,by+137*unit);ctx.rotate(hover?.23:0);if(ok("sheepEar"))ctx.drawImage(sheepImages.sheepEar,-220*unit,-137*unit,bw,bh);ctx.restore();
 }
 ctx.restore();
 if(down){ctx.save();ctx.globalAlpha=.3+power*.45;for(let i=0;i<13;i++){let a=i*2.4+t*.0007,rx=173+7*Math.sin(t*.002+i),ry=138+5*Math.sin(t*.0016+i);const gx=Math.cos(a)*rx,gy=-15+Math.sin(a)*ry,gr=1.4+(i%3)*.5;ctx.fillStyle='rgba(255,255,255,.32)';ctx.beginPath();ctx.arc(gx,gy,gr*3.2,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(gx,gy,gr,0,Math.PI*2);ctx.fill()}ctx.restore()}
